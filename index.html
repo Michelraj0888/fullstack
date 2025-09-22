@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Online Event Ticket Booking</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: #333;
+    margin: 0; padding: 0;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh;
+  }
+  form {
+    background-color: #fff;
+    padding: 2em 3em 3em 3em;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.25);
+    max-width: 400px;
+    width: 100%;
+  }
+  h2 {
+    text-align: center;
+    color: #2575fc;
+    margin-bottom: 1.8em;
+  }
+  label {
+    display: block;
+    margin-bottom: 0.3em;
+    font-weight: 600;
+  }
+  input[type="text"], input[type="email"], input[type="tel"], select,
+  input[type="number"], input[type="datetime-local"] {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 1.2em;
+    border: 2px solid #2575fc;
+    border-radius: 6px;
+    font-size: 1em;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease;
+  }
+  input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus,
+  select:focus, input[type="number"]:focus, input[type="datetime-local"]:focus {
+    border-color: #6a11cb;
+    outline: none;
+  }
+  .checkbox-group {
+    margin-bottom: 1.2em;
+  }
+  .checkbox-group label {
+    font-weight: normal;
+    display: block;
+    margin-bottom: 0.2em;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  button[type="submit"] {
+    background-color: #2575fc;
+    color: #fff;
+    flex-grow: 1;
+    margin-right: 10px;
+  }
+  button[type="submit"]:hover {
+    background-color: #6a11cb;
+  }
+  button[type="reset"] {
+    background-color: #ccc;
+    color: #333;
+    flex-grow: 1;
+  }
+  button[type="reset"]:hover {
+    background-color: #999;
+    color: #fff;
+  }
+  .error {
+    color: #d8000c;
+    font-size: 0.9em;
+    margin-top: -0.8em;
+    margin-bottom: 1em;
+  }
+  .summaryModal {
+    display: none;
+    position: fixed;
+    z-index: 99;
+    padding-top: 80px;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.6);
+  }
+  .summaryContent {
+    background-color: white;
+    margin: auto;
+    border-radius: 10px;
+    padding: 2em;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  }
+  .closeBtn {
+    float: right;
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    cursor: pointer;
+  }
+  .closeBtn:hover {
+    color: #6a11cb;
+  }
+  @media (max-width: 480px) {
+    form {
+      padding: 1.5em 1.5em 2em 1.5em;
+    }
+    button {
+      padding: 10px;
+    }
+  }
+  .totalCost {
+    font-weight: 700;
+    margin-bottom: 1.5em;
+    color: #2575fc;
+    font-size: 1.1em;
+  }
+</style>
+</head>
+<body>
+
+<form id="ticketForm" novalidate>
+  <h2>Event Ticket Booking</h2>
+
+  <label for="username">User Name *</label>
+  <input type="text" id="username" name="username" required />
+  <div class="error" id="usernameError"></div>
+
+  <label for="email">Email *</label>
+  <input type="email" id="email" name="email" required />
+  <div class="error" id="emailError"></div>
+
+  <label for="phone">Phone Number *</label>
+  <input type="tel" id="phone" name="phone" pattern="\\d{10}" placeholder="10 digits" required/>
+  <div class="error" id="phoneError"></div>
+
+  <label>Event Selection (multiple allowed) *</label>
+  <div class="checkbox-group" id="eventCheckboxGroup">
+    <label><input type="checkbox" name="events" value="Music Concert" data-price="100"> Music Concert (₹100)</label>
+    <label><input type="checkbox" name="events" value="Art Exhibition" data-price="50"> Art Exhibition (₹50)</label>
+    <label><input type="checkbox" name="events" value="Book Fair" data-price="30"> Book Fair (₹30)</label>
+    <label><input type="checkbox" name="events" value="Food Festival" data-price="80"> Food Festival (₹80)</label>
+    <label><input type="checkbox" name="events" value="Tech Meetup" data-price="60"> Tech Meetup (₹60)</label>
+  </div>
+  <div class="error" id="eventError"></div>
+
+  <label for="tickets">Number of Tickets (1-5) *</label>
+  <input type="number" id="tickets" name="tickets" min="1" max="5" value="1" required />
+  <div class="error" id="ticketsError"></div>
+
+  <label for="datetime">Date & Time *</label>
+  <input type="datetime-local" id="datetime" name="datetime" required />
+  <div class="error" id="datetimeError"></div>
+
+  <label><input type="checkbox" id="captchaCheckbox" required/> I'm not a robot *</label>
+  <div class="error" id="captchaError"></div>
+
+  <div class="totalCost" id="totalCost">Total Cost: ₹0</div>
+
+  <div class="buttons">
+    <button type="submit">Submit</button>
+    <button type="reset" onclick="clearErrors()">Reset</button>
+  </div>
+</form>
+
+<!-- Booking Summary Modal -->
+<div id="summaryModal" class="summaryModal">
+  <div class="summaryContent">
+    <span class="closeBtn" id="closeSummary">&times;</span>
+    <h3>Booking Summary</h3>
+    <div id="summaryDetails"></div>
+  </div>
+</div>
+
+<script>
+  function isValidEmail(email) {
+    const re = /^[\\w-.]+@[\\w-]+\\.[a-z]{2,7}$/i;
+    return re.test(email);
+  }
+
+  function clearErrors() {
+    ['usernameError','emailError','phoneError','eventError','ticketsError','datetimeError','captchaError']
+      .forEach(id => document.getElementById(id).textContent = '');
+  }
+
+  function calculateTotalCost() {
+    const checkedEvents = document.querySelectorAll('input[name="events"]:checked');
+    const tickets = parseInt(document.getElementById('tickets').value) || 0;
+    let total = 0;
+    checkedEvents.forEach(ev => {
+      const price = parseInt(ev.getAttribute('data-price'));
+      total += price * tickets;
+    });
+    document.getElementById('totalCost').textContent = `Total Cost: ₹${total}`;
+  }
+
+  // Save form data to localStorage
+  function saveFormData() {
+    const formData = {
+      username: document.getElementById('username').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('phone').value,
+      tickets: document.getElementById('tickets').value,
+      datetime: document.getElementById('datetime').value,
+      captcha: document.getElementById('captchaCheckbox').checked,
+      events: Array.from(document.querySelectorAll('input[name="events"]:checked')).map(el => el.value),
+    };
+    localStorage.setItem('ticketFormData', JSON.stringify(formData));
+  }
+
+  // Load form data from localStorage
+  function loadFormData() {
+    const savedData = localStorage.getItem('ticketFormData');
+    if (!savedData) return;
+
+    const data = JSON.parse(savedData);
+    document.getElementById('username').value = data.username || '';
+    document.getElementById('email').value = data.email || '';
+    document.getElementById('phone').value = data.phone || '';
+    document.getElementById('tickets').value = data.tickets || 1;
+    document.getElementById('datetime').value = data.datetime || '';
+    document.getElementById('captchaCheckbox').checked = !!data.captcha;
+
+    document.querySelectorAll('input[name="events"]').forEach(checkbox => {
+      checkbox.checked = data.events?.includes(checkbox.value) || false;
+    });
+
+    calculateTotalCost();
+  }
+
+  document.querySelectorAll('input[name="events"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      calculateTotalCost();
+      saveFormData();
+    });
+  });
+
+  document.getElementById('tickets').addEventListener('input', () => {
+    calculateTotalCost();
+    saveFormData();
+  });
+
+  ['username','email','phone','datetime','captchaCheckbox'].forEach(id => {
+    document.getElementById(id).addEventListener('input', saveFormData);
+  });
+
+  document.getElementById('ticketForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    clearErrors();
+    let valid = true;
+
+    const username = this.username.value.trim();
+    if (!username) {
+      valid = false;
+      document.getElementById('usernameError').textContent = 'Name is required.';
+    }
+
+    const email = this.email.value.trim();
+    if (!email) {
+      valid = false;
+      document.getElementById('emailError').textContent = 'Email is required.';
+    } else if (!isValidEmail(email)) {
+      valid = false;
+      document.getElementById('emailError').textContent = 'Invalid email format.';
+    }
+
+    const phone = this.phone.value.trim();
+    if (!phone) {
+      valid = false;
+      document.getElementById('phoneError').textContent = 'Phone number is required.';
+    } else if (!/^\\d{10}$/.test(phone)) {
+      valid = false;
+      document.getElementById('phoneError').textContent = 'Phone must be exactly 10 digits.';
+    }
+
+    const checkedEvents = document.querySelectorAll('input[name="events"]:checked');
+    if (checkedEvents.length === 0) {
+      valid = false;
+      document.getElementById('eventError').textContent = 'Please select at least one event.';
+    }
+
+    const tickets = parseInt(this.tickets.value, 10);
+    if (isNaN(tickets) || tickets < 1 || tickets > 5) {
+      valid = false;
+      document.getElementById('ticketsError').textContent = 'Select between 1 and 5 tickets.';
+    }
+
+    const datetimeInput = this.datetime.value;
+    if (!datetimeInput) {
+      valid = false;
+      document.getElementById('datetimeError').textContent = 'Date and time required.';
+    } else {
+      const selectedDate = new Date(datetimeInput);
+      const now = new Date();
+      if (selectedDate < now) {
+        valid = false;
+        document.getElementById('datetimeError').textContent = 'Date & time cannot be in the past.';
+      }
+    }
+
+    if (!this.captchaCheckbox.checked) {
+      valid = false;
+      document.getElementById('captchaError').textContent = 'Please confirm you are not a robot.';
+    }
+
+    if (valid) {
+      // Show summary modal
+      const summaryDiv = document.getElementById('summaryDetails');
+      const eventNames = Array.from(checkedEvents).map(el => el.value).join(', ');
+      const totalCostText = document.getElementById('totalCost').textContent;
+      summaryDiv.innerHTML = `
+        <p><strong>Name:</strong> ${username}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Phone:</strong> ${phone}</p>
+        <p><strong>Events:</strong> ${eventNames}</p>
+        <p><strong>Number of Tickets:</strong> ${tickets}</p>
+        <p><strong>Date & Time:</strong> ${new Date(datetimeInput).toLocaleString()}</p>
+        <p><strong>${totalCostText}</strong></p>
+      `;
+      document.getElementById('summaryModal').style.display = 'block';
+
+      // Clear form and storage
+      this.reset();
+      localStorage.removeItem('ticketFormData');
+      calculateTotalCost();
+    }
+  });
+
+  document.getElementById('closeSummary').addEventListener('click', () => {
+    document.getElementById('summaryModal').style.display = 'none';
+  });
+
+  window.addEventListener('click', (event) => {
+    if (event.target === document.getElementById('summaryModal')) {
+      document.getElementById('summaryModal').style.display = 'none';
+    }
+  });
+
+  // Load saved form data on page load
+  window.onload = loadFormData;
+</script>
+
+</body>
+</html>
